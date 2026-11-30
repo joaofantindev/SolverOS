@@ -2,61 +2,78 @@
 
 Sistema operacional focado em SysAdmin avançado e integração entre Windows e Linux.
 
-> **Estado atual:** base mínima **live + instalável**, derivada do Void Linux
-> 20250202 (XFCE). As fases de Rust, agente de gestão, câmeras e integração
-> Windows/Linux ainda não foram implementadas.
-
-## Visão
-
-Partir de uma base leve e confiável (Void Linux, `runit`, `xbps`) e construir uma
-distribuição enxuta para administração de sistemas, com identidade própria e,
-posteriormente, ferramentas em Rust para instalador, CLI e agente de gestão.
-
-A base inicial foi mantida deliberadamente simples: **funcional, mas básica**.
+> **Estado atual:** base **live + instalável** personalizada, com identidade SolverOS,
+> fundos próprios, detalhes verdes, camadas de isolamento de rede e ferramentas de
+> análise instaladas.
 
 ## Artefato final
 
-O ISO gerado fica em `build/out/SolverOS-20250202-live-x86_64.iso` e **não é
-versionado** (o diretório `build/` está no `.gitignore`).
+O ISO gerado fica em `build/out/SolverOS-20250202-live-x86_64.iso` e **não é versionado**.
 
-- SHA256: `c58213d673aa09ddba2c8b87c22279afeecf1f343b463e90b6c49a7e56aac75f`
-- Tamanho: ~1,38 GB — nenhum pacote foi removido nesta primeira base
+- SHA256: `83445daf79eedfa472471b8d95082a3ca251d213826ecbda578ca614a15f04bc`
+- Tamanho: ~1,7 GB (cresceu com as ferramentas adicionadas)
 - Volume: `SOLVEROS_LIVE`
-- Boot: BIOS (isolinux) e UEFI (`boot/grub/efiboot.img`) preservados e validados
+- Boot: BIOS (isolinux) e UEFI (GRUB) preservados e validados
 
 ## Uso
 
-1. Gravar a ISO em USB (Rufus, `dd`, etc.) ou montar em VM.
-2. No boot, escolher a entrada `SolverOS ...`. Há entradas normais, em RAM e com gráficos desativados.
-3. Área de trabalho: XFCE com wallpaper do SolverOS e animações desligadas.
-4. Para instalar no disco, abrir um terminal e executar:
+1. Gravar a ISO em USB ou montar em VM.
+2. No boot, escolher `SolverOS ...`. A imagem `boot_imagem.png` é o fundo do menu e
+   também está disponível como papel de parede.
+3. Usuários do live: `root:solveros` e `anon:solveros` (`sudo` sem senha).
+4. Instalar no disco:
 
    ```sh
    solver-installer
    ```
 
-   O comando original `void-installer` continua disponível.
+   O comando original `void-installer` continua funcionando.
 
-Usuários do live (herdados do Void): `root:voidlinux` e `anon:voidlinux`, com `sudo` sem senha.
+## Identidade e aparência
 
-## O que mudou em relação ao Void
+- Nenhuma ocorrência de "void" em menus de boot, `os-release`, `issue`, hostname ou prompt.
+- `grub_void.cfg` renomeado para `solver.cfg`; variável interna `voidlive` → `solverlive`.
+- Fundos: `/usr/share/backgrounds/solver/` é a pasta principal, com `background1.png`,
+  `background2.png` e `boot_imagem.png`. Os antigos papéis do XFCE foram substituídos.
+- Detalhes verdes: prompt do terminal, GTK CSS, cores do isolinux e valores do `xfwm4`.
+- Animações e composição continuam desativadas.
 
-- Identidade: `/etc/os-release`, `/etc/hostname`, `/etc/issue`, menus GRUB/isolinux, volume ID e splash de boot.
-- Visual: wallpaper próprio em `/usr/share/backgrounds/xfce/solver-wallpaper.png` (34,8 KB), fixado via `xfce4-desktop.xml`; composição e animações do `xfwm4` desativadas.
-- Autostart: `orca-autostart.desktop` e `xfce4-screensaver.desktop` marcados como `Hidden=true`.
-- Instalação: alias `solver-installer` apontando para `void-installer`.
-- Preservados: kernel, runit, xbps, pacotes e o instalador original.
+## Isolamento de rede
 
-## Roadmap
+- Serviço `macrandomize` no runit: randomiza o MAC de todas as interfaces não-loopback no boot.
+- IPv6 desativado por sysctl (evita DUID derivado de hardware).
+- `dhcpcd` sem hooks de hostname e de rota derivada.
+- Serviço `tor` habilitado no boot, com SOCKS5 em `127.0.0.1:9050`.
+- `proxychains4` configurado em `/etc/proxychains.conf` com `proxy_dns`.
 
-1. **Base mínima live + instalável** — concluída.
-2. Ferramentas em Rust: instalador TUI e CLI de administração local.
-3. Agente de gestão multiplataforma (Linux e Windows) para usuários, grupos e segurança.
-4. Módulo opcional de câmeras ONVIF/RTSP.
-5. Integração entre Windows 10/11, Windows Server 2022 e Linux via agente/console.
+Comandos no terminal:
 
-> A menção a Zabbix no documento inicial era apenas uma analogia de arquitetura,
-> não há integração real com Zabbix planejada nesta fase.
+```sh
+stealth       # troca MAC, renova DHCP, bloqueia DNS direto e configura proxy/SOCKS5
+normalizar    # restaura iptables e variáveis de proxy
+proxychains4 <comando>   # roteia o tráfego do comando pelo SOCKS5
+```
+
+**Limites importantes:** isso não é anonimato completo. O provedor ainda vê o tráfego
+até o proxy, o MAC randomization não altera outros identificadores, e as regras de DNS
+são *fail-closed*: sem o Tor/proxy rodando, a resolução de nomes falha de propósito.
+O comando foi adaptado do exemplo com `systemd-resolve` para o modelo `runit` do Void.
+
+## Ferramentas incluídas
+
+Instaladas dos repositórios do Void:
+
+`macchanger`, `proxychains-ng`, `tor`, `torsocks`, `iptables`, `python3`, `nodejs`,
+`go`, `sqlmap`, `nikto`, `ffuf`, `bettercap`, `impacket`.
+
+Não embutidas (licença proprietária, binário Windows ou indisponíveis no repositório):
+
+Burp Suite, Cobalt Strike, Empire, Sliver, BeEF, Mimikatz, Nuclei, Sherlock,
+theHarvester, SpiderFoot, Recon-ng, Photon, Responder, BloodHound.
+
+Para parte delas existe o comando `solver-extra-tools`, que mostra como instalá-las
+sob demanda (pip/go/git). Elas não foram incluídas na ISO para evitar crescimento e
+problemas de licença.
 
 ## Estrutura do repositório
 
@@ -66,38 +83,36 @@ Usuários do live (herdados do Void): `root:voidlinux` e `anon:voidlinux`, com `
 | `teste_inicial.md` | Ideia original do projeto |
 | `solver_icon.png`, `backgrounds/` | Arte visual |
 | `REMOVER_SOLVEROS.cmd` | Remoção completa do projeto gerado |
-| `rea/` | Ferramenta externa de engenharia reversa (ignorada) |
-| `build/` | ISOs, extrações e scripts de build locais (ignorado) |
+| `rea/` | Ferramenta externa (ignorada) |
+| `build/` | ISOs, extrações e scripts locais (ignorado) |
 
-## Build (ambiente local)
+## Build
 
 A ISO original `void-live-x86_64-20250202-xfce.iso` estava corrompida
-(SHA256 `263165d9…` ≠ `40ff378e…` do oficial). Ela não foi alterada; o build
-usa uma cópia íntegra baixada de `repo-default.voidlinux.org` em `build/`.
-
-Ambiente usado: WSL `docker-desktop` com `apk`:
+(SHA256 `263165d9…` ≠ `40ff378e…` do oficial). Ela não foi alterada; o build usa
+uma cópia íntegra em `build/`.
 
 ```sh
-apk add --no-cache xorriso squashfs-tools imagemagick aria2 squashfs-tools-ng
-sh build/scripts/build.sh
-sh build/scripts/verificar.sh
+apk add --no-cache xorriso squashfs-tools imagemagick aria2 squashfs-tools-ng zstd xbps
+sh build/scripts/mount_root.sh
+sh build/scripts/personalizar.sh
+sh build/scripts/rebuild_final.sh
+sh build/scripts/verificar2.sh
 ```
-
-Os scripts ficam em `build/scripts/` e são locais (não versionados). O script
-é idempotente por etapa: pula extração/squashfs se já existirem.
 
 ## Validação feita
 
 - SHA256 da ISO de origem confere com o publicado pelo Void.
-- `xorriso -report_el_torito`: imagens BIOS e UEFI presentes, `isohybrid` ativo.
-- Configurações de boot extraídas da ISO final contêm `SolverOS` e `root=live:CDLABEL=SOLVEROS_LIVE`.
-- Rootfs verificado: `os-release`, `solver-installer`, wallpaper e config do `xfwm4`.
-- Não houve teste de boot em VM: o ambiente não dispõe de QEMU/KVM.
+- El Torito BIOS e UEFI presentes; `isohybrid` ativo.
+- Boot sem ocorrências de "void"; `solver.cfg` e variável `solverlive` presentes.
+- Splash convertido para 640x480 a partir de `boot_imagem.png`.
+- Rootfs verificado: identidade, fundos, alias `stealth`, scripts e proxychains.
+
+Não houve teste de boot em VM: o ambiente não dispõe de QEMU/KVM.
 
 ## Remoção
 
-`REMOVER_SOLVEROS.cmd` (na raiz) pede confirmação `EXCLUIR` e apaga os artefatos
-gerados (`build\`, este README e o próprio script), desmonta os pontos de montagem
-WSL e remove os pacotes instalados para o build. Opcionalmente também remove
-`solver_icon.png`, `backgrounds/` e a ISO original do Void. `rea\` e
-`teste_inicial.md` são preservados.
+`REMOVER_SOLVEROS.cmd` pede confirmação `EXCLUIR` e apaga os artefatos gerados
+(`build\`, este README e o próprio script), desmonta os mounts WSL e remove os
+pacotes instalados para o build. Opcionalmente remove `solver_icon.png`,
+`backgrounds/` e a ISO original do Void. `rea\` e `teste_inicial.md` são preservados.
