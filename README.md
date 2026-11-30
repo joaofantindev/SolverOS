@@ -20,7 +20,7 @@ Sistema operacional focado em SysAdmin avançado e integração entre Windows e 
 
 O ISO gerado fica em `build/out/SolverOS-20250202-live-x86_64.iso` e **não é versionado**.
 
-- SHA256: `83445daf79eedfa472471b8d95082a3ca251d213826ecbda578ca614a15f04bc`
+- SHA256: `e1aa9482ae41e4eeefb641b505ca4e5f7ad7e85ec4a5c514c49b6777ff692761`
 - Tamanho: ~1,7 GB (cresceu com as ferramentas adicionadas)
 - Volume: `SOLVEROS_LIVE`
 - Boot: BIOS (isolinux) e UEFI (GRUB) preservados e validados
@@ -42,7 +42,9 @@ O ISO gerado fica em `build/out/SolverOS-20250202-live-x86_64.iso` e **não é v
 ## Identidade e aparência
 
 - Nenhuma ocorrência de "void" em menus de boot, `os-release`, `issue`, hostname ou prompt.
-- `grub_void.cfg` renomeado para `solver.cfg`; variável interna `voidlive` → `solverlive`.
+- `grub_void.cfg` renomeado para `solver_os.cfg`; variável interna `voidlive` → `solverlv`.
+  O config embarcado nos binários EFI (`BOOTX64.EFI` e `BOOTIA32.EFI`) também foi
+  ajustado para o novo nome — sem isso o GRUB caía no prompt `grub>`.
 - Fundos: `/usr/share/backgrounds/solver/` é a pasta principal, com `background1.png`,
   `background2.png` e `boot_imagem.png`. Os antigos papéis do XFCE foram substituídos.
 - Detalhes verdes: prompt do terminal, GTK CSS, cores do isolinux e valores do `xfwm4`.
@@ -114,7 +116,8 @@ sh build/scripts/verificar2.sh
 
 - SHA256 da ISO de origem confere com o publicado pelo Void.
 - El Torito BIOS e UEFI presentes; `isohybrid` ativo.
-- Boot sem ocorrências de "void"; `solver.cfg` e variável `solverlive` presentes.
+- Boot sem ocorrências de "void"; `solver_os.cfg` e variável `solverlv` presentes no
+  menu e nos binários EFI extraídos da ISO final.
 - Splash convertido para 640x480 a partir de `boot_imagem.png`.
 - Rootfs verificado: identidade, fundos, alias `stealth`, scripts e proxychains.
 
