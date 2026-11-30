@@ -1,7 +1,8 @@
 # Repositorio externo da ferramenta REA (nao faz parte do SolverOS)
 rea/
 
-
+# Artefatos gerados pelo build (inclui copias/duplicatas extraidas)
+build/
 
 # Imagens ISO de grandes dimensoes (original e copia baixada)
 *.iso

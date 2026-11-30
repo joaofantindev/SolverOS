@@ -1,3 +1,13 @@
+<div align="center">
+  <img src="solver_icon.png" alt="SolverOS" width="200" />
+</div>
+
+<p align="center">
+  <img alt="cybersec" src="https://img.shields.io/badge/cybersec-00D4FF?style=flat-square" />
+  <img alt="anonimato" src="https://img.shields.io/badge/anonimato-8A2BE2?style=flat-square" />
+  <img alt="ofensive" src="https://img.shields.io/badge/ofensive-FF4B4B?style=flat-square" />
+</p>
+
 # SolverOS
 
 Sistema operacional focado em SysAdmin avançado e integração entre Windows e Linux.
