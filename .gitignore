@@ -1,0 +1,7 @@
+# Repositorio externo da ferramenta REA (nao faz parte do SolverOS)
+rea/
+
+
+
+# Imagens ISO de grandes dimensoes (original e copia baixada)
+*.iso
